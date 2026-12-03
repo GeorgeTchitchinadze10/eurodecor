@@ -50,6 +50,13 @@
   if(on){var h=document.documentElement;h.classList.add('bf');if(/(^|\/)(index\.html)?$/.test(location.pathname))h.classList.add('bf-home');}
 }catch(e){}})();
 </script>
+<script>
+(function(){try{
+  var p=new URLSearchParams(location.search),f=p.get('ny'),on;
+  if(f==='1')on=true;else if(f==='0')on=false;else on=true;
+  if(on){var h=document.documentElement;h.classList.add('ny');if(/(^|\/)(index\.html)?$/.test(location.pathname))h.classList.add('ny-home');}
+}catch(e){}})();
+</script>
 </head><body>
 <header class="site-header">
   <a class="brand" href="index.html">

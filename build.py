@@ -13,8 +13,8 @@ from PIL import Image, ImageOps
 # ---------------------------------------------------------------- paths
 ROOT     = r"D:\Eurodecor"
 XLSX     = os.path.join(ROOT, "Eurodecor - Catalog.xlsx")
-LOGO_SRC = os.path.join(ROOT, "Eurodecor logo.jpg")
-COVER_SRC = os.path.join(ROOT, "Eurodecor cover.png")
+LOGO_SRC = os.path.join(ROOT, "Eurodecor Media", "Eurodecor logo.jpg")
+COVER_SRC = os.path.join(ROOT, "Eurodecor Media", "Eurodecor cover.png")
 HERE     = os.path.dirname(os.path.abspath(__file__))
 OUT      = os.path.join(HERE, "docs")
 IMG_OUT  = os.path.join(OUT, "assets", "img")
@@ -210,7 +210,7 @@ def build_items(cat):
     Images in a `new/` subfolder are flagged as new-collection items (is_new).
     cat['has_new'] is set True when the category contains any such item.
     """
-    folder = os.path.join(ROOT, f"category {int(cat['no'])}")
+    folder = os.path.join(ROOT, "First Ad", f"category {int(cat['no'])}")
     out_dir = os.path.join(IMG_OUT, f"c{cat['no']}")
     os.makedirs(out_dir, exist_ok=True)
 
@@ -373,7 +373,8 @@ def head(title_ka, title_en, desc_ka, canonical, preload_img=None, og_image=None
 <link rel="stylesheet" href="styles.css">
 <link rel="icon" href="assets/img/logo.webp">
 {ld_block}
-{BF_GATE}'''
+{BF_GATE}
+{NY_GATE}'''
 
 def header_html():
     return f'''<header class="site-header">
@@ -1026,6 +1027,194 @@ html.bf .bf-cat{display:flex}
 .bf-pop-dir:hover{color:var(--royal)}
 """
 
+# ---------------------------------------------------------------- New Year mode (manual on/off)
+NEW_YEAR = True       # master switch: set to False, then rebuild + push, to END the promo
+NY_N = 0              # number of framed images, set in main()
+_NY_DEF = "true" if NEW_YEAR else "false"
+
+NY_GATE = (r'''<script>
+(function(){try{
+  var p=new URLSearchParams(location.search),f=p.get('ny'),on;
+  if(f==='1')on=true;else if(f==='0')on=false;else on=__DEF__;
+  if(on){var h=document.documentElement;h.classList.add('ny');if(/(^|\/)(index\.html)?$/.test(location.pathname))h.classList.add('ny-home');}
+}catch(e){}})();
+</script>''').replace('__DEF__', _NY_DEF)
+
+NY_JS = '''<script>
+(function(){
+  if(!document.documentElement.classList.contains('ny-home'))return;
+  try{
+    var pop=document.getElementById('nyPop');
+    if(pop){
+      if(!sessionStorage.getItem('nypop'))pop.classList.add('show');
+      var close=function(){pop.classList.remove('show');try{sessionStorage.setItem('nypop','1');}catch(e){}};
+      var x=document.getElementById('nyPopX');if(x)x.addEventListener('click',close);
+      pop.addEventListener('click',function(e){if(e.target===pop)close();});
+    }
+  }catch(e){}
+})();
+</script>'''
+
+def ny_card():
+    return f'''<a class="ny-card" href="new-year.html" aria-label="New Year 2027">
+  <span class="ny-card-main">
+    <span class="ny-card-tag">❄ NEW YEAR 2027 ❄</span>
+    <span class="ny-card-offer">{i18n("შპალერები","Wallpapers","span",ru="Обои")} <b>{i18n("20₾-დან","from 20₾","span",ru="от 20₾")}</b> · {i18n("−50%-მდე","up to −50%","span",ru="до −50%")}</span>
+    <span class="ny-card-date">{i18n("შეხვდი ახალ წელს განახლებულ სახლში","Meet the New Year in a renewed home","span",ru="Встречайте Новый год в обновлённом доме")}</span>
+  </span>
+  <span class="ny-card-btn">{i18n("ნახეთ კოლექცია","View collection","span",ru="Смотреть коллекцию")} <span aria-hidden="true">→</span></span>
+</a>'''
+
+def ny_cat_card():
+    return f'''<a class="ny-cat" href="new-year.html" aria-label="New Year 2027">
+      <div class="ny-cat-media"><img loading="lazy" src="assets/ny/ny-01.webp" alt="New Year 2027"></div>
+      <div class="ny-cat-body">
+        <span class="ny-cat-tag">❄ {i18n("−50%-მდე","up to −50%","span",ru="до −50%")}</span>
+        <div class="ny-cat-price"><b>{i18n("20₾-დან","from 20₾","span",ru="от 20₾")}</b></div>
+        <span class="ny-cat-link">{i18n("ნახეთ კოლექცია","View collection","span",ru="Смотреть коллекцию")} →</span>
+      </div>
+    </a>'''
+
+def ny_popup():
+    return f'''<div class="ny-pop" id="nyPop" role="dialog" aria-modal="true" aria-label="New Year 2027">
+  <div class="ny-pop-card">
+    <button class="ny-pop-x" id="nyPopX" type="button" aria-label="Close">&times;</button>
+    <span class="ny-pop-tag">❄ NEW YEAR 2027 ❄</span>
+    <h2 class="ny-pop-h">{i18n("შეხვდი ახალ 2027 წელს განახლებულ სახლში","Meet the New 2027 in a renewed home","span",ru="Встречайте Новый 2027 год в обновлённом доме")}</h2>
+    <p class="ny-pop-price"><b>{i18n("20₾-დან","from 20₾","span",ru="от 20₾")}</b></p>
+    <p class="ny-pop-sub"><span class="ny-chip">{i18n("ფასდაკლება −50%-მდე","up to −50% off","span",ru="скидка до −50%")}</span></p>
+    <a class="btn btn-gold ny-pop-btn" href="new-year.html">{i18n("ნახეთ კოლექცია","View collection","span",ru="Смотреть коллекцию")}</a>
+    <a class="ny-pop-dir" href="{esc(BIZ["maps"])}" target="_blank" rel="noopener">{icon('pin',18)}<span>{i18n("მოგვძებნეთ რუკაზე","Get directions","span",ru="Маршрут")}</span></a>
+  </div>
+</div>'''
+
+def render_ny():
+    items = []
+    for i in range(1, NY_N + 1):
+        img = f"assets/ny/ny-{i:02d}.webp"
+        items.append(f'''<figure class="item" data-num="{i:02d}" data-img="{img}" tabindex="0" role="button" aria-label="#{i:02d}">
+      <div class="item-img">
+        <img loading="lazy" src="{img}" alt="New Year wallpaper {i}">
+        <span class="zoom">{icon('zoom')}</span>
+      </div>
+      <figcaption>#{i:02d}</figcaption>
+    </figure>''')
+    grid = "\n".join(items) if items else f'<p class="muted">{i18n("ფოტოები მალე","Photos coming soon",ru="Фото скоро")}</p>'
+    lightbox = f'''<div class="lb" id="lb" aria-hidden="true">
+  <button class="lb-close" id="lb-close" aria-label="Close">{icon('close', 26)}</button>
+  <button class="lb-nav lb-prev" id="lb-prev" aria-label="Previous">{icon('chevL', 30)}</button>
+  <figure class="lb-stage"><img id="lb-img" src="" alt=""></figure>
+  <button class="lb-nav lb-next" id="lb-next" aria-label="Next">{icon('chevR', 30)}</button>
+  <div class="lb-bar"><span id="lb-cap"></span><span id="lb-count"></span></div>
+</div>'''
+    hero = f'''<section class="nyp-hero">
+  <div class="nyp-in">
+    <span class="nyp-tag">❄ NEW YEAR 2027 · EURODECOR ❄</span>
+    <h1 class="nyp-h">{i18n("შეხვდი ახალ 2027 წელს განახლებულ სახლში","Meet the New 2027 in a renewed home","span",ru="Встречайте Новый 2027 год в обновлённом доме")}</h1>
+    <p class="nyp-price"><b>{i18n("შპალერები 20₾-დან","Wallpapers from 20₾","span",ru="Обои от 20₾")}</b></p>
+    <p class="nyp-sub">{i18n("საახალწლო ფასდაკლება −50%-მდე · ზომა 1.06 × 10 მ","New Year sale up to −50% · size 1.06 × 10 m","span",ru="Новогодняя распродажа до −50% · размер 1.06 × 10 м")}</p>
+    <div class="nyp-cta">
+      <a class="btn btn-gold" href="{esc(BIZ['maps'])}" target="_blank" rel="noopener">{icon('pin')}<span>{i18n("მოგვძებნეთ რუკაზე","Get directions","span",ru="Маршрут")}</span></a>
+      <a class="btn btn-ghost" href="{esc(BIZ['messenger'])}" target="_blank" rel="noopener">{i18n("მოგვწერეთ","Message us","span",ru="Напишите нам")}</a>
+    </div>
+  </div>
+</section>'''
+    body = f'''{header_html()}
+{hero}
+{contact_bar()}
+<main class="container">
+  <h2 class="section-title">{i18n("საახალწლო კოლექცია","New Year collection","span",ru="Новогодняя коллекция")}</h2>
+  {leaf_div(center=True)}
+  <p class="nyp-note">{i18n("დააჭირეთ ფოტოს გასადიდებლად და დაათვალიერეთ ერთმანეთის მიყოლებით","Tap a photo to open it and browse one by one","span",ru="Нажмите на фото, чтобы открыть и листать по одному")}</p>
+  <div class="item-grid">
+    {grid}
+  </div>
+  <p class="back"><a href="index.html">← {i18n("მთავარ გვერდზე","Back to home",ru="На главную")}</a></p>
+</main>
+{footer_html()}
+{lightbox}
+{LANG_JS}
+{LIGHTBOX_JS}
+{FAV_JS.replace("__WA__", BIZ['whatsapp'])}'''
+    title_ka = "საახალწლო ფასდაკლება — შპალერი 20₾-დან | ევროდეკორი"
+    title_en = "New Year Sale — wallpaper from 20₾ | Eurodecor"
+    desc = "საახალწლო ფასდაკლება Eurodecor-ში — შპალერები 20₾-დან, −50%-მდე. თბილისი, აკაკი წერეთლის 130."
+    canonical = BIZ["site_url"] + "/new-year.html"
+    og = BIZ["site_url"] + "/assets/ny/ny-01.webp"
+    return f'''<!doctype html><html lang="ka" data-lang="ka"><head>
+{head(title_ka, title_en, desc, canonical, og_image=og)}
+</head><body>
+{body}
+{ANALYTICS}
+</body></html>'''
+
+NY_CSS = """
+/* ===== NEW YEAR 2027 — manual-gated card + popup, red/gold/snow ===== */
+.ny-card,.ny-pop{display:none}
+html.ny .ny-card{display:flex}
+html.ny-home .ny-pop.show{display:flex}
+
+/* homepage promo card */
+.ny-card{max-width:1160px;margin:22px auto 4px;padding:18px 24px;gap:18px;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,#8c121e,#b01c2a);
+  border:1px solid rgba(230,205,138,.55);border-radius:18px;color:#fff;
+  box-shadow:0 16px 40px rgba(140,18,30,.28)}
+.ny-card-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ny-card-tag{letter-spacing:.3em;font-size:.68rem;font-weight:600;color:#e6cd8a}
+.ny-card-offer{font-family:var(--serif);font-size:1.5rem;color:#fff}
+.ny-card-offer b{color:#e6cd8a}
+.ny-card-date{font-size:.86rem;color:rgba(255,255,255,.8)}
+.ny-card-btn{flex:none;background:linear-gradient(135deg,#e6cd8a,#c6a04a);color:#4a1410;
+  font-weight:700;padding:12px 20px;border-radius:999px;white-space:nowrap}
+.ny-card:hover .ny-card-btn{filter:brightness(1.06)}
+
+/* tile inside the categories grid */
+.ny-cat{display:none;flex-direction:column;border-radius:16px 16px 14px 14px;overflow:hidden;
+  border:1px solid rgba(230,205,138,.6);background:linear-gradient(135deg,#8c121e,#b01c2a);
+  color:#fff;box-shadow:0 14px 34px rgba(140,18,30,.25);transition:transform .15s}
+html.ny .ny-cat{display:flex}
+.ny-cat:hover{transform:translateY(-3px)}
+.ny-cat-media{position:relative;aspect-ratio:3/4;overflow:hidden;background:#7a0f1a}
+.ny-cat-media img{width:100%;height:100%;object-fit:cover}
+.ny-cat-body{padding:16px 18px 20px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.ny-cat-tag{letter-spacing:.2em;font-size:.66rem;font-weight:600;color:#e6cd8a}
+.ny-cat-price{font-family:var(--serif);font-size:1.4rem}
+.ny-cat-price b{color:#e6cd8a}
+.ny-cat-link{font-size:.85rem;color:rgba(255,255,255,.85);font-weight:600}
+.ny-cat:hover .ny-cat-link{color:#e6cd8a}
+
+/* dedicated New Year page hero */
+.nyp-hero{background:linear-gradient(135deg,#8c121e,#b01c2a);color:#fff;text-align:center;
+  padding:clamp(44px,8vw,80px) 20px}
+.nyp-in{max-width:760px;margin:0 auto}
+.nyp-tag{display:inline-block;letter-spacing:.24em;text-indent:.24em;font-weight:600;font-size:.72rem;
+  color:#e6cd8a;border:1px solid rgba(230,205,138,.45);border-radius:999px;padding:7px 15px}
+.nyp-h{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,6vw,3.3rem);margin:.4em 0 .1em;color:#fff}
+.nyp-price{font-family:var(--serif);margin:.1em 0}
+.nyp-price b{color:#e6cd8a;font-size:clamp(2rem,6vw,3.2rem)}
+.nyp-sub{color:rgba(255,255,255,.88);font-size:1.02rem;margin:.6em auto 0;max-width:36em}
+.nyp-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.nyp-note{text-align:center;color:var(--muted);font-size:.92rem;margin:6px 0 2px}
+
+/* popup — cream card */
+.ny-pop{position:fixed;inset:0;z-index:120;background:rgba(80,10,18,.55);align-items:center;justify-content:center;padding:20px}
+.ny-pop-card{position:relative;max-width:384px;width:100%;text-align:center;background:var(--cream,#f8f2e4);
+  border:1px solid rgba(198,160,74,.6);border-radius:20px;padding:34px 26px 28px;
+  box-shadow:0 30px 70px rgba(80,10,18,.4)}
+.ny-pop-x{position:absolute;top:8px;right:14px;background:none;border:none;color:#9a7b5a;font-size:1.7rem;line-height:1;cursor:pointer}
+.ny-pop-tag{display:inline-block;letter-spacing:.24em;text-indent:.24em;font-size:.66rem;font-weight:600;color:#b8901f}
+.ny-pop-h{font-family:var(--serif);font-size:1.5rem;margin:.5em 0 .25em;color:#8c121e;line-height:1.25}
+.ny-pop-price{font-family:var(--serif);margin:.1em 0}
+.ny-pop-price b{color:#b01c2a;font-size:2.4rem}
+.ny-pop-sub{margin:.5em auto 1em}
+.ny-chip{display:inline-block;background:#b01c2a;color:#fff;font-weight:700;font-size:.9rem;
+  padding:6px 14px;border-radius:999px;letter-spacing:.02em}
+.ny-pop-btn{width:100%;justify-content:center}
+.ny-pop-dir{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:#8c121e;font-weight:600;font-size:.9rem}
+.ny-pop-dir:hover{color:#b01c2a}
+"""
+
 def render_home(cats):
     cards = []
     for c in cats:
@@ -1087,8 +1276,10 @@ def render_home(cats):
   </section>'''
     body = f'''{header_html()}
 {bf_popup()}
+{ny_popup()}
 {hero}
 {bf_card()}
+{ny_card()}
 {contact_bar()}
 <main class="container">
   <h2 class="section-title" id="categories">{i18n("კატეგორიები","Categories","span",ru="Категории")}</h2>
@@ -1096,6 +1287,7 @@ def render_home(cats):
   {filter_bar}
   <div class="cat-grid" id="catGrid">
     {bf_cat_card()}
+    {ny_cat_card()}
     {grid}
   </div>
 </main>
@@ -1106,7 +1298,8 @@ def render_home(cats):
 {CALC_JS}
 {FAV_JS.replace("__WA__", BIZ['whatsapp'])}
 {FILTER_JS}
-{BF_JS}'''
+{BF_JS}
+{NY_JS}'''
     title_ka = "ევროდეკორი — შპალერების მაღაზია თბილისში"
     title_en = "Eurodecor — Wallpaper Store in Tbilisi"
     desc = "შპალერი, ვინილის შპალერი, ფლიზელინი, შესაღები შპალერი და შპალერის წებო — საუკეთესო ფასებში, პირდაპირ ქარხნიდან. თბილისი, აკაკი წერეთლის 130."
@@ -1561,6 +1754,7 @@ html[data-lang="ru"] .ka,html[data-lang="ru"] .en{{display:none !important}}
 .cat-desc p{{color:#5a5064;font-size:.99rem;margin:.45em 0}}
 '''
     css += BF_CSS
+    css += NY_CSS
     with open(os.path.join(OUT, "styles.css"), "w", encoding="utf-8") as f:
         f.write(css)
 
@@ -1582,7 +1776,7 @@ def main():
     # Black Friday framed images -> date-gated gallery (assets/bf)
     global BF_N
     import glob as _glob
-    bf_src = r"D:\Eurodecor\Black Friday\Framed"
+    bf_src = r"D:\Eurodecor\Black Friday 2026\Framed"
     if os.path.isdir(bf_src):
         bf_dir = os.path.join(OUT, "assets", "bf")
         os.makedirs(bf_dir, exist_ok=True)
@@ -1591,6 +1785,18 @@ def main():
             optimize(bf, os.path.join(bf_dir, f"bf-{i:02d}.webp"), maxw=820, quality=80)
         BF_N = len(bf_files)
         print(f"  black friday: {BF_N} framed images -> assets/bf")
+
+    # New Year framed images -> manual-gated gallery (assets/ny)
+    global NY_N
+    ny_src = r"D:\Eurodecor\New Year Campaign ad\NY Labeled Photos"
+    if os.path.isdir(ny_src):
+        ny_dir = os.path.join(OUT, "assets", "ny")
+        os.makedirs(ny_dir, exist_ok=True)
+        ny_files = sorted(_glob.glob(os.path.join(ny_src, "NY_*.jpg")))
+        for i, ny in enumerate(ny_files, 1):
+            optimize(ny, os.path.join(ny_dir, f"ny-{i:02d}.webp"), maxw=820, quality=80)
+        NY_N = len(ny_files)
+        print(f"  new year: {NY_N} framed images -> assets/ny")
 
     cats = read_categories()
     for c in cats:
@@ -1616,6 +1822,11 @@ def main():
         with open(os.path.join(OUT, "black-friday.html"), "w", encoding="utf-8") as f:
             f.write(render_bf())
         print("  black-friday.html")
+
+    if NY_N:
+        with open(os.path.join(OUT, "new-year.html"), "w", encoding="utf-8") as f:
+            f.write(render_ny())
+        print("  new-year.html")
 
     write_sitemap(cats)
     print(f"\nBuilt {len(cats)} categories -> {OUT}")

@@ -422,3 +422,68 @@ html.bf .bf-cat{display:flex}
 .bf-pop-btn{width:100%;justify-content:center}
 .bf-pop-dir{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:var(--plum);font-weight:600;font-size:.9rem}
 .bf-pop-dir:hover{color:var(--royal)}
+
+/* ===== NEW YEAR 2027 — manual-gated card + popup, red/gold/snow ===== */
+.ny-card,.ny-pop{display:none}
+html.ny .ny-card{display:flex}
+html.ny-home .ny-pop.show{display:flex}
+
+/* homepage promo card */
+.ny-card{max-width:1160px;margin:22px auto 4px;padding:18px 24px;gap:18px;flex-wrap:wrap;
+  align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,#8c121e,#b01c2a);
+  border:1px solid rgba(230,205,138,.55);border-radius:18px;color:#fff;
+  box-shadow:0 16px 40px rgba(140,18,30,.28)}
+.ny-card-main{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ny-card-tag{letter-spacing:.3em;font-size:.68rem;font-weight:600;color:#e6cd8a}
+.ny-card-offer{font-family:var(--serif);font-size:1.5rem;color:#fff}
+.ny-card-offer b{color:#e6cd8a}
+.ny-card-date{font-size:.86rem;color:rgba(255,255,255,.8)}
+.ny-card-btn{flex:none;background:linear-gradient(135deg,#e6cd8a,#c6a04a);color:#4a1410;
+  font-weight:700;padding:12px 20px;border-radius:999px;white-space:nowrap}
+.ny-card:hover .ny-card-btn{filter:brightness(1.06)}
+
+/* tile inside the categories grid */
+.ny-cat{display:none;flex-direction:column;border-radius:16px 16px 14px 14px;overflow:hidden;
+  border:1px solid rgba(230,205,138,.6);background:linear-gradient(135deg,#8c121e,#b01c2a);
+  color:#fff;box-shadow:0 14px 34px rgba(140,18,30,.25);transition:transform .15s}
+html.ny .ny-cat{display:flex}
+.ny-cat:hover{transform:translateY(-3px)}
+.ny-cat-media{position:relative;aspect-ratio:3/4;overflow:hidden;background:#7a0f1a}
+.ny-cat-media img{width:100%;height:100%;object-fit:cover}
+.ny-cat-body{padding:16px 18px 20px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.ny-cat-tag{letter-spacing:.2em;font-size:.66rem;font-weight:600;color:#e6cd8a}
+.ny-cat-price{font-family:var(--serif);font-size:1.4rem}
+.ny-cat-price b{color:#e6cd8a}
+.ny-cat-link{font-size:.85rem;color:rgba(255,255,255,.85);font-weight:600}
+.ny-cat:hover .ny-cat-link{color:#e6cd8a}
+
+/* dedicated New Year page hero */
+.nyp-hero{background:linear-gradient(135deg,#8c121e,#b01c2a);color:#fff;text-align:center;
+  padding:clamp(44px,8vw,80px) 20px}
+.nyp-in{max-width:760px;margin:0 auto}
+.nyp-tag{display:inline-block;letter-spacing:.24em;text-indent:.24em;font-weight:600;font-size:.72rem;
+  color:#e6cd8a;border:1px solid rgba(230,205,138,.45);border-radius:999px;padding:7px 15px}
+.nyp-h{font-family:var(--serif);font-weight:700;font-size:clamp(2rem,6vw,3.3rem);margin:.4em 0 .1em;color:#fff}
+.nyp-price{font-family:var(--serif);margin:.1em 0}
+.nyp-price b{color:#e6cd8a;font-size:clamp(2rem,6vw,3.2rem)}
+.nyp-sub{color:rgba(255,255,255,.88);font-size:1.02rem;margin:.6em auto 0;max-width:36em}
+.nyp-cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.nyp-note{text-align:center;color:var(--muted);font-size:.92rem;margin:6px 0 2px}
+
+/* popup — cream card */
+.ny-pop{position:fixed;inset:0;z-index:120;background:rgba(80,10,18,.55);align-items:center;justify-content:center;padding:20px}
+.ny-pop-card{position:relative;max-width:384px;width:100%;text-align:center;background:var(--cream,#f8f2e4);
+  border:1px solid rgba(198,160,74,.6);border-radius:20px;padding:34px 26px 28px;
+  box-shadow:0 30px 70px rgba(80,10,18,.4)}
+.ny-pop-x{position:absolute;top:8px;right:14px;background:none;border:none;color:#9a7b5a;font-size:1.7rem;line-height:1;cursor:pointer}
+.ny-pop-tag{display:inline-block;letter-spacing:.24em;text-indent:.24em;font-size:.66rem;font-weight:600;color:#b8901f}
+.ny-pop-h{font-family:var(--serif);font-size:1.5rem;margin:.5em 0 .25em;color:#8c121e;line-height:1.25}
+.ny-pop-price{font-family:var(--serif);margin:.1em 0}
+.ny-pop-price b{color:#b01c2a;font-size:2.4rem}
+.ny-pop-sub{margin:.5em auto 1em}
+.ny-chip{display:inline-block;background:#b01c2a;color:#fff;font-weight:700;font-size:.9rem;
+  padding:6px 14px;border-radius:999px;letter-spacing:.02em}
+.ny-pop-btn{width:100%;justify-content:center}
+.ny-pop-dir{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:#8c121e;font-weight:600;font-size:.9rem}
+.ny-pop-dir:hover{color:#b01c2a}
