@@ -428,6 +428,19 @@ html.bf .bf-cat{display:flex}
 html.ny .ny-card{display:flex}
 html.ny-home .ny-pop.show{display:flex}
 
+/* new-year.html price-tier headers */
+.ny-tier{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  margin:34px 0 2px;padding:10px 18px;border-radius:14px;
+  background:linear-gradient(135deg,#8c121e,#b01c2a);
+  border:1px solid rgba(230,205,138,.5);box-shadow:0 10px 26px rgba(140,18,30,.22)}
+.ny-tier:first-of-type{margin-top:18px}
+.ny-tier-price{font-family:var(--serif);font-size:1.7rem;line-height:1;color:#fff}
+.ny-tier-price b{color:#e6cd8a;font-weight:700}
+.ny-tier-price s{font-size:1.05rem;color:rgba(255,255,255,.62);text-decoration-thickness:2px;margin-left:4px}
+.ny-tier-count{margin-left:auto;font-size:.82rem;letter-spacing:.08em;
+  color:#e6cd8a;text-transform:uppercase;font-weight:600}
+@media(max-width:560px){.ny-tier-count{margin-left:0}}
+
 /* homepage promo card */
 .ny-card{max-width:1160px;margin:22px auto 4px;padding:18px 24px;gap:18px;flex-wrap:wrap;
   align-items:center;justify-content:space-between;

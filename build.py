@@ -1030,6 +1030,7 @@ html.bf .bf-cat{display:flex}
 # ---------------------------------------------------------------- New Year mode (manual on/off)
 NEW_YEAR = True       # master switch: set to False, then rebuild + push, to END the promo
 NY_N = 0              # number of framed images, set in main()
+NY_GROUPS = []        # price tiers [{"new":int,"old":int,"imgs":[{"n":int,"img":str}]}], set in main()
 _NY_DEF = "true" if NEW_YEAR else "false"
 
 NY_GATE = (r'''<script>
@@ -1089,17 +1090,30 @@ def ny_popup():
 </div>'''
 
 def render_ny():
-    items = []
-    for i in range(1, NY_N + 1):
-        img = f"assets/ny/ny-{i:02d}.webp"
-        items.append(f'''<figure class="item" data-num="{i:02d}" data-img="{img}" tabindex="0" role="button" aria-label="#{i:02d}">
+    def _fig(n, img):
+        return f'''<figure class="item" data-num="{n:02d}" data-img="{img}" tabindex="0" role="button" aria-label="#{n:02d}">
       <div class="item-img">
-        <img loading="lazy" src="{img}" alt="New Year wallpaper {i}">
+        <img loading="lazy" src="{img}" alt="New Year wallpaper {n}">
         <span class="zoom">{icon('zoom')}</span>
       </div>
-      <figcaption>#{i:02d}</figcaption>
-    </figure>''')
-    grid = "\n".join(items) if items else f'<p class="muted">{i18n("ფოტოები მალე","Photos coming soon",ru="Фото скоро")}</p>'
+      <figcaption>#{n:02d}</figcaption>
+    </figure>'''
+    if NY_GROUPS:
+        sections = []
+        for g in NY_GROUPS:
+            cnt = len(g["imgs"])
+            count_lbl = i18n(f"{cnt} დიზაინი", f"{cnt} designs", "span", ru=f"{cnt} дизайна")
+            figs = "\n".join(_fig(it["n"], it["img"]) for it in g["imgs"])
+            sections.append(f'''<div class="ny-tier">
+    <span class="ny-tier-price"><b>{g["new"]}₾</b> <s>{g["old"]}₾</s></span>
+    <span class="ny-tier-count">{count_lbl}</span>
+  </div>
+  <div class="item-grid">
+    {figs}
+  </div>''')
+        grid = "\n".join(sections)
+    else:
+        grid = f'<p class="muted">{i18n("ფოტოები მალე","Photos coming soon",ru="Фото скоро")}</p>'
     lightbox = f'''<div class="lb" id="lb" aria-hidden="true">
   <button class="lb-close" id="lb-close" aria-label="Close">{icon('close', 26)}</button>
   <button class="lb-nav lb-prev" id="lb-prev" aria-label="Previous">{icon('chevL', 30)}</button>
@@ -1125,10 +1139,8 @@ def render_ny():
 <main class="container">
   <h2 class="section-title">{i18n("საახალწლო კოლექცია","New Year collection","span",ru="Новогодняя коллекция")}</h2>
   {leaf_div(center=True)}
-  <p class="nyp-note">{i18n("დააჭირეთ ფოტოს გასადიდებლად და დაათვალიერეთ ერთმანეთის მიყოლებით","Tap a photo to open it and browse one by one","span",ru="Нажмите на фото, чтобы открыть и листать по одному")}</p>
-  <div class="item-grid">
-    {grid}
-  </div>
+  <p class="nyp-note">{i18n("ფასდაკლებული ფასებით დაჯგუფებული · დააჭირეთ ფოტოს გასადიდებლად","Grouped by discounted price · tap a photo to enlarge","span",ru="Сгруппировано по цене со скидкой · нажмите на фото")}</p>
+  {grid}
   <p class="back"><a href="index.html">← {i18n("მთავარ გვერდზე","Back to home",ru="На главную")}</a></p>
 </main>
 {footer_html()}
@@ -1153,6 +1165,19 @@ NY_CSS = """
 .ny-card,.ny-pop{display:none}
 html.ny .ny-card{display:flex}
 html.ny-home .ny-pop.show{display:flex}
+
+/* new-year.html price-tier headers */
+.ny-tier{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  margin:34px 0 2px;padding:10px 18px;border-radius:14px;
+  background:linear-gradient(135deg,#8c121e,#b01c2a);
+  border:1px solid rgba(230,205,138,.5);box-shadow:0 10px 26px rgba(140,18,30,.22)}
+.ny-tier:first-of-type{margin-top:18px}
+.ny-tier-price{font-family:var(--serif);font-size:1.7rem;line-height:1;color:#fff}
+.ny-tier-price b{color:#e6cd8a;font-weight:700}
+.ny-tier-price s{font-size:1.05rem;color:rgba(255,255,255,.62);text-decoration-thickness:2px;margin-left:4px}
+.ny-tier-count{margin-left:auto;font-size:.82rem;letter-spacing:.08em;
+  color:#e6cd8a;text-transform:uppercase;font-weight:600}
+@media(max-width:560px){.ny-tier-count{margin-left:0}}
 
 /* homepage promo card */
 .ny-card{max-width:1160px;margin:22px auto 4px;padding:18px 24px;gap:18px;flex-wrap:wrap;
@@ -1787,16 +1812,22 @@ def main():
         print(f"  black friday: {BF_N} framed images -> assets/bf")
 
     # New Year framed images -> manual-gated gallery (assets/ny)
-    global NY_N
+    global NY_N, NY_GROUPS
     ny_src = r"D:\Eurodecor\New Year Campaign ad\NY Labeled Photos"
     if os.path.isdir(ny_src):
         ny_dir = os.path.join(OUT, "assets", "ny")
         os.makedirs(ny_dir, exist_ok=True)
         ny_files = sorted(_glob.glob(os.path.join(ny_src, "NY_*.jpg")))
+        groups = {}  # (new_price, old_price) -> [{"n","img"}]
         for i, ny in enumerate(ny_files, 1):
             optimize(ny, os.path.join(ny_dir, f"ny-{i:02d}.webp"), maxw=820, quality=80)
+            rel = f"assets/ny/ny-{i:02d}.webp"
+            m = re.search(r"NY_(\d+)-(\d+)_", os.path.basename(ny))
+            old_p, new_p = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+            groups.setdefault((new_p, old_p), []).append({"n": i, "img": rel})
         NY_N = len(ny_files)
-        print(f"  new year: {NY_N} framed images -> assets/ny")
+        NY_GROUPS = [{"new": k[0], "old": k[1], "imgs": v} for k, v in sorted(groups.items())]
+        print(f"  new year: {NY_N} framed images in {len(NY_GROUPS)} price tiers -> assets/ny")
 
     cats = read_categories()
     for c in cats:
