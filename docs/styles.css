@@ -280,6 +280,10 @@ html[data-lang="ru"] .ka,html[data-lang="ru"] .en{display:none !important}
 .fav-open:hover{border-color:var(--plum)}
 .fav-open-ic{display:flex}
 .fav-open-ic svg{width:20px;height:20px}
+.fb-top{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+  background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--plum);transition:.15s}
+.fb-top:hover{border-color:#1877F2;color:#1877F2}
+.fb-top svg{width:20px;height:20px;display:block}
 .fav-count{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;
   background:var(--sale);color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}
 .fav-count[data-empty="1"]{display:none}

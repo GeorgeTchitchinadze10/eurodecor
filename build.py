@@ -388,6 +388,9 @@ def header_html():
     </span>
   </a>
   <div class="head-actions">
+    <a class="fb-top" href="{esc(BIZ['facebook'])}" target="_blank" rel="noopener" aria-label="Facebook">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07c0 6.02 4.39 11.01 10.13 11.93v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.95.93-1.95 1.88v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.08 24 18.09 24 12.07z"/></svg>
+    </a>
     <button type="button" class="fav-open" id="favOpen" aria-label="შენახული · Shortlist">
       <span class="fav-open-ic">{HEART_SVG}</span>
       <span class="fav-count" data-favcount data-empty="1">0</span>
@@ -1704,6 +1707,10 @@ html[data-lang="ru"] .ka,html[data-lang="ru"] .en{{display:none !important}}
 .fav-open:hover{{border-color:var(--plum)}}
 .fav-open-ic{{display:flex}}
 .fav-open-ic svg{{width:20px;height:20px}}
+.fb-top{{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;
+  background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--plum);transition:.15s}}
+.fb-top:hover{{border-color:#1877F2;color:#1877F2}}
+.fb-top svg{{width:20px;height:20px;display:block}}
 .fav-count{{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;
   background:var(--sale);color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;line-height:1}}
 .fav-count[data-empty="1"]{{display:none}}
