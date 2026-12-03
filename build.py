@@ -256,6 +256,8 @@ def build_items(cat):
             items.append({"num": num, "img": f"assets/img/c{cat['no']}/{num}.webp", "is_new": True})
 
     cat["has_new"] = any(it.get("is_new") for it in items)
+    # new-collection items show first (keeps each item's stable number/filename)
+    items = [it for it in items if it.get("is_new")] + [it for it in items if not it.get("is_new")]
     return items
 
 # ---------------------------------------------------------------- HTML fragments
