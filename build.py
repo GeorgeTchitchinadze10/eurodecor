@@ -397,7 +397,9 @@ def header_html():
     </button>
     <div class="lang-dd" data-langdd>
       <button type="button" class="lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language">
+        <span class="lang-globe" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></svg></span>
         <span class="lang-cur"><span class="ka">ქართული</span><span class="en">English</span><span class="ru">Русский</span></span>
+        <span class="lang-code"><span class="ka">GEO</span><span class="en">ENG</span><span class="ru">RUS</span></span>
         {icon('chevD', 16)}
       </button>
       <ul class="lang-menu" role="listbox" hidden>
@@ -1052,8 +1054,10 @@ NY_JS = '''<script>
   try{
     var pop=document.getElementById('nyPop');
     if(pop){
-      if(!sessionStorage.getItem('nypop'))pop.classList.add('show');
-      var close=function(){pop.classList.remove('show');try{sessionStorage.setItem('nypop','1');}catch(e){}};
+      if(!sessionStorage.getItem('nypop')){
+        setTimeout(function(){pop.classList.add('show');try{sessionStorage.setItem('nypop','1');}catch(e){}},2200);
+      }
+      var close=function(){pop.classList.remove('show');};
       var x=document.getElementById('nyPopX');if(x)x.addEventListener('click',close);
       pop.addEventListener('click',function(e){if(e.target===pop)close();});
     }
@@ -1485,6 +1489,8 @@ html[data-lang="ru"] .ka,html[data-lang="ru"] .en{{display:none !important}}
 .lang-btn .ic{{transition:transform .2s}}
 .lang-btn[aria-expanded="true"]{{border-color:var(--plum)}}
 .lang-btn[aria-expanded="true"] .ic{{transform:rotate(180deg)}}
+.lang-globe,.lang-code{{display:none}}
+.lang-code{{font-weight:700;letter-spacing:.04em}}
 .lang-menu{{position:absolute;right:0;top:calc(100% + 6px);margin:0;padding:5px;list-style:none;
   background:#fff;border:1px solid var(--line);border-radius:12px;min-width:158px;
   box-shadow:0 12px 30px rgba(70,28,93,.18);z-index:60}}
@@ -1667,6 +1673,10 @@ html[data-lang="ru"] .ka,html[data-lang="ru"] .en{{display:none !important}}
   .sc-wa{{background:#25d366}}
   .sc-call{{background:var(--plum)}}
 }}
+/* keep floating buttons from covering an open overlay */
+body:has(.lb.open) .sticky-contact,
+body:has(.fav-drawer.open) .sticky-contact,
+body:has(.ny-pop.show) .sticky-contact{{display:none !important}}
 
 /* footer */
 .site-footer{{position:relative;background:var(--plum-d);color:#e7dcee;margin-top:24px;padding:46px 22px 26px;
@@ -1774,8 +1784,22 @@ html[data-lang="ru"] .ka,html[data-lang="ru"] .en{{display:none !important}}
   .hero-sprig{{display:none}}
 }}
 @media(max-width:560px){{
-  .cbtn span{{display:none}}
-  .cbtn{{padding:12px}}
+  /* header: tighten + collapse language to globe + short code */
+  .site-header{{padding:9px 13px}}
+  .head-actions{{gap:7px}}
+  .brand{{gap:9px;min-width:0}}
+  .brand-mark{{width:40px;height:40px}}
+  .brand-text{{min-width:0}}
+  .brand-text strong{{font-size:1.1rem;white-space:nowrap}}
+  .brand-text small{{font-size:.6rem;letter-spacing:.11em}}
+  .fb-top,.fav-open{{width:38px;height:38px}}
+  .lang-cur{{display:none}}
+  .lang-globe{{display:inline-flex;align-items:center}}
+  .lang-code{{display:inline-flex}}
+  .lang-btn{{gap:5px;padding:7px 9px;font-size:.82rem}}
+  /* contact row: keep labels (clear), let them wrap */
+  .contact-bar{{gap:8px;padding:16px 12px}}
+  .cbtn{{padding:10px 14px;font-size:.84rem}}
   .cat-grid{{gap:16px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
   .cat-thumb::after{{inset:7px;border-radius:90px 90px 5px 5px}}
   .item-grid{{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}}
