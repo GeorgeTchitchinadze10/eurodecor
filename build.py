@@ -246,18 +246,25 @@ def build_items(cat):
                 optimize(os.path.join(folder, f), os.path.join(out_dir, f"{num}.webp"))
                 items.append({"num": num, "img": f"assets/img/c{cat['no']}/{num}.webp", "is_new": False})
 
-    # --- new-collection items: a `new/` subfolder, numbered continuing the sequence ---
-    new_folder = os.path.join(folder, "new")
-    if os.path.isdir(new_folder):
+    # --- new-collection items: `new/`, then later batches `new 2/`, `new 3/` ... ---
+    # numbering continues the sequence, so earlier items keep their numbers
+    batches = []
+    if os.path.isdir(folder):
+        for d in os.listdir(folder):
+            m = re.fullmatch(r"new(?: (\d+))?", d)
+            if m and os.path.isdir(os.path.join(folder, d)):
+                batches.append((int(m.group(1) or 1), d))
+    for batch, d in sorted(batches):
+        new_folder = os.path.join(folder, d)
         nfiles = sorted(f for f in os.listdir(new_folder) if f.lower().endswith(IMG_EXT))
         for k, f in enumerate(nfiles, start=len(items) + 1):
             num = f"{cat['no']}{k:02d}"
             optimize(os.path.join(new_folder, f), os.path.join(out_dir, f"{num}.webp"))
-            items.append({"num": num, "img": f"assets/img/c{cat['no']}/{num}.webp", "is_new": True})
+            items.append({"num": num, "img": f"assets/img/c{cat['no']}/{num}.webp", "is_new": True, "batch": batch})
 
     cat["has_new"] = any(it.get("is_new") for it in items)
-    # new-collection items show first (keeps each item's stable number/filename)
-    items = [it for it in items if it.get("is_new")] + [it for it in items if not it.get("is_new")]
+    # newest batch shows first (keeps each item's stable number/filename)
+    items.sort(key=lambda it: -it.get("batch", 0))
     return items
 
 # ---------------------------------------------------------------- HTML fragments
