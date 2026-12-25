@@ -1319,6 +1319,7 @@ def render_home(cats):
 {bf_popup()}
 {ny_popup()}
 {hero}
+{glue_card(cats)}
 {bf_card()}
 {ny_card()}
 {contact_bar()}
@@ -1373,6 +1374,51 @@ def viewer_3d(c):
     if(!('IntersectionObserver' in window))return go();
     var o=new IntersectionObserver(function(e){{if(e[0].isIntersecting){{o.disconnect();go()}}}},{{rootMargin:'300px'}});o.observe(v)}})()</script>'''
 
+# ---------------------------------------------------------------- home banner: wholesale glue
+def glue_card(cats):
+    """Spinning glue box + wholesale price, right under the hero. Price and size come from the catalog sheet."""
+    c = next((x for x in cats if x["key"] == "glue" and x["no"] in MODELS_3D), None)
+    if not c or not price_num(c["new"]):
+        return ""
+    return f'''<a class="gl-card" href="category-{c['no']}.html">
+  <span class="gl-media"><video muted loop playsinline preload="none" poster="assets/3d/glue-spin.webp" width="480" height="540" aria-hidden="true" tabindex="-1" data-src="assets/3d/glue-spin.mp4"></video></span>
+  <span class="gl-main">
+    <span class="gl-tag">{i18n("საბითუმო ფასად","Wholesale price",ru="Оптовая цена")}</span>
+    <span class="gl-offer">{i18n("შპალერის წებო","Wallpaper glue",ru="Клей для обоев")} <b>{price_num(c["new"])}\u00a0₾</b></span>
+    <span class="gl-sub">{i18n("500 გ · 70–75 მ²","500 g · 70–75 m²",ru="500 г · 70–75 м²")}</span>
+    <span class="gl-btn">{i18n("ნახეთ წებო","See the glue",ru="Смотреть клей")} <span aria-hidden="true">→</span></span>
+  </span>
+</a>
+<script>(function(){{var v=document.querySelector('.gl-card video');
+  if(!v||matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
+  v.muted=true;
+  new IntersectionObserver(function(e){{if(e[e.length-1].isIntersecting){{if(!v.src)v.src=v.dataset.src;var p=v.play();if(p)p.catch(function(){{}})}}else v.pause()}},{{rootMargin:'100px'}}).observe(v)}})()</script>'''
+
+GLUE_CSS = """
+/* ===== home banner: wholesale glue ===== */
+.gl-card{display:flex;align-items:stretch;max-width:1160px;margin:22px auto 4px;overflow:hidden;
+  background:linear-gradient(135deg,#371449,#5a2a75);border:1px solid rgba(230,205,138,.55);
+  border-radius:18px;color:#fff;box-shadow:0 16px 40px rgba(70,28,93,.25)}
+.gl-media{flex:none;width:200px;background:#f4ecdd;display:block}
+.gl-media video{display:block;width:100%;height:100%;min-height:200px;object-fit:cover;pointer-events:none}
+.gl-media video::-webkit-media-controls-start-playback-button{display:none}
+.gl-main{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;column-gap:18px;align-content:center;align-items:center;padding:18px 28px}
+.gl-tag{grid-column:1;font-size:.95rem;font-weight:600;color:#e6cd8a}
+.gl-offer{grid-column:1;font-family:var(--serif);font-size:1.7rem;line-height:1.3}
+.gl-offer b{color:#e6cd8a;white-space:nowrap}
+.gl-sub{grid-column:1;font-size:.95rem;color:rgba(255,255,255,.82)}
+.gl-btn{grid-column:2;grid-row:1/4;background:linear-gradient(135deg,#e6cd8a,#c6a04a);color:#3a2410;
+  font-weight:700;padding:12px 20px;border-radius:999px;white-space:nowrap}
+.gl-card:hover .gl-btn{filter:brightness(1.06)}
+@media(max-width:1200px){.gl-card,.ny-card,.bf-card{margin-left:16px;margin-right:16px}}
+@media(max-width:640px){
+  .gl-media{width:40%}
+  .gl-main{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:16px}
+  .gl-offer{font-size:1.3rem}
+  .gl-btn{margin-top:8px;padding:10px 16px;font-size:.92rem}
+}
+"""
+
 # ---------------------------------------------------------------- page: category
 def render_category(c):
     items = []
@@ -1402,7 +1448,7 @@ def render_category(c):
     <div class="cat-price">{badge}
       <span class="ka">{price_html(c['old'], c['new'], 'ka')}</span><span class="en">{price_html(c['old'], c['new'], 'en')}</span><span class="ru">{price_html(c['old'], c['new'], 'ru')}</span>
     </div>
-    <p class="cat-size-big">{esc(c['size'])}</p>
+    <p class="cat-size-big">{esc(c['size'])}</p>{viewer_3d(c)}
     <ul class="feat ka">{d_ka}</ul>
     <ul class="feat en">{d_en}</ul>
     <ul class="feat ru">{d_ru}</ul>
@@ -1421,7 +1467,7 @@ def render_category(c):
     body = f'''{header_html()}
 {contact_bar()}
 <main class="container">
-  {intro}{viewer_3d(c)}
+  {intro}
   <div class="item-grid">
     {grid}
   </div>
@@ -1622,7 +1668,7 @@ html[data-lang="ru"] .ka,html[data-lang="ru"] .en{{display:none !important}}
   border-radius:12px;padding:12px 18px;color:#4a3a52;font-size:.92rem}}
 
 /* item grid + lightbox trigger */
-.v3d{{max-width:460px;margin:26px auto 0;text-align:center}}
+.v3d{{max-width:380px;margin:0 auto 22px;text-align:center}}
 .v3d model-viewer{{display:block;width:100%;height:auto;aspect-ratio:4/5;--progress-bar-color:transparent;background:url(assets/3d/glue-500g.webp) center/contain no-repeat;outline:none}}
 .v3d model-viewer:defined{{background:none}}
 .v3d-hint{{margin:6px 0 0;color:var(--muted);font-size:.9rem}}
@@ -1846,6 +1892,7 @@ body:has(.ny-pop.show) .sticky-contact{{display:none !important}}
 '''
     css += BF_CSS
     css += NY_CSS
+    css += GLUE_CSS
     with open(os.path.join(OUT, "styles.css"), "w", encoding="utf-8") as f:
         f.write(css)
 
