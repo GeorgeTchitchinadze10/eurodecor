@@ -1415,8 +1415,9 @@ GLUE_CSS = """
   .gl-media{width:40%}
   .gl-main{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:16px}
   .gl-offer{font-size:1.3rem}
-  .gl-btn{margin-top:8px;padding:10px 16px;font-size:.92rem}
+  .gl-btn{margin-top:8px;padding:11px 16px;font-size:.92rem}
 }
+@media(max-width:350px){.gl-main{padding:14px 12px}.gl-btn{padding:12px 13px;font-size:.84rem}}
 """
 
 # ---------------------------------------------------------------- page: category
