@@ -1351,6 +1351,28 @@ def render_home(cats):
 {ANALYTICS}
 </body></html>'''
 
+# ---------------------------------------------------------------- 3D model viewer
+# category no -> model file in docs/assets/3d (built in D:\\Eurodecor\\Glue\\build); poster = <name>.webp
+MODELS_3D = {"10": "glue-500g"}
+
+def viewer_3d(c):
+    """Rotatable 3D product box. The viewer script loads only when it is near the screen."""
+    name = MODELS_3D.get(c["no"])
+    if not name:
+        return ""
+    return f'''<section class="v3d">
+    <model-viewer id="v3d" src="assets/3d/{name}.glb" poster="assets/3d/{name}.webp" alt="{esc(c['type_en'])} 3D"
+      camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="1500" rotation-per-second="24deg" interaction-prompt="none"
+      camera-orbit="28deg 78deg 0.72m" min-camera-orbit="auto auto 0.3m" max-camera-orbit="auto auto 0.85m" field-of-view="24deg"
+      environment-image="neutral" tone-mapping="neutral" exposure="1.05" shadow-intensity="0.8" shadow-softness="1"></model-viewer>
+    <p class="v3d-hint">{i18n("დაატრიალეთ და ნახეთ ყველა მხრიდან","Drag to see every side",ru="Поверните и посмотрите со всех сторон")}</p>
+  </section>
+  <script>(function(){{var v=document.getElementById('v3d');
+    if(matchMedia('(pointer:fine)').matches)v.setAttribute('disable-zoom','');
+    function go(){{var s=document.createElement('script');s.type='module';s.src='assets/3d/model-viewer.min.js';document.head.appendChild(s)}}
+    if(!('IntersectionObserver' in window))return go();
+    var o=new IntersectionObserver(function(e){{if(e[0].isIntersecting){{o.disconnect();go()}}}},{{rootMargin:'300px'}});o.observe(v)}})()</script>'''
+
 # ---------------------------------------------------------------- page: category
 def render_category(c):
     items = []
@@ -1399,7 +1421,7 @@ def render_category(c):
     body = f'''{header_html()}
 {contact_bar()}
 <main class="container">
-  {intro}
+  {intro}{viewer_3d(c)}
   <div class="item-grid">
     {grid}
   </div>
@@ -1600,6 +1622,10 @@ html[data-lang="ru"] .ka,html[data-lang="ru"] .en{{display:none !important}}
   border-radius:12px;padding:12px 18px;color:#4a3a52;font-size:.92rem}}
 
 /* item grid + lightbox trigger */
+.v3d{{max-width:460px;margin:26px auto 0;text-align:center}}
+.v3d model-viewer{{display:block;width:100%;height:auto;aspect-ratio:4/5;--progress-bar-color:transparent;background:url(assets/3d/glue-500g.webp) center/contain no-repeat;outline:none}}
+.v3d model-viewer:defined{{background:none}}
+.v3d-hint{{margin:6px 0 0;color:var(--muted);font-size:.9rem}}
 .item-grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:20px;margin:28px 0 36px}}
 .item{{margin:0;cursor:pointer;outline:none}}
 .item-img{{position:relative;aspect-ratio:3/4;border-radius:14px 14px 8px 8px;overflow:hidden;background:var(--royal);
