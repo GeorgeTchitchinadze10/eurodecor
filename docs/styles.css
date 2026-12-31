@@ -529,6 +529,14 @@ html.ny .ny-cat{display:flex}
 .ny-pop-dir{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:#8c121e;font-weight:600;font-size:.9rem}
 .ny-pop-dir:hover{color:#b01c2a}
 
+/* ===== sale collection ===== */
+.sale-tier{display:flex;align-items:baseline;gap:14px;margin:38px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sale-tier-price b{font-family:var(--serif);color:var(--plum);font-size:1.8rem;line-height:1}
+.sale-tier-price s{color:var(--muted);font-size:1.05rem;margin-left:6px}
+.sale-tier-count{margin-left:auto;color:var(--muted);font-size:.9rem}
+/* ===== holiday snow (home page) ===== */
+.snow{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
+
 /* ===== home banner: wholesale glue ===== */
 .gl-card{display:flex;align-items:stretch;max-width:1160px;margin:22px auto 4px;overflow:hidden;
   background:linear-gradient(135deg,#371449,#5a2a75);border:1px solid rgba(230,205,138,.55);

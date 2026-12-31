@@ -383,7 +383,7 @@ def head(title_ka, title_en, desc_ka, canonical, preload_img=None, og_image=None
 <link rel="icon" href="assets/img/logo.webp">
 {ld_block}
 {BF_GATE}
-{NY_GATE}'''
+{NY_GATE if NEW_YEAR else ''}'''
 
 def header_html():
     return f'''<header class="site-header">
@@ -656,10 +656,10 @@ LIGHTBOX_JS = '''<script>
   if(!figs.length||!ov)return;
   var big=document.getElementById('lb-img'),cap=document.getElementById('lb-cap'),
       cnt=document.getElementById('lb-count'),idx=0;
-  var data=figs.map(function(f){return {src:f.querySelector('img').getAttribute('src'),num:f.getAttribute('data-num')};});
+  var data=figs.map(function(f){return {src:f.querySelector('img').getAttribute('src'),cap:f.getAttribute('data-cap')||'#'+f.getAttribute('data-num')};});
   var zoomed=false;
   function setZoom(z){zoomed=z;big.classList.toggle('zoomed',z);if(!z){big.style.transformOrigin='center center';}}
-  function show(i){idx=(i+data.length)%data.length;big.src=data[idx].src;cap.textContent='#'+data[idx].num;cnt.textContent=(idx+1)+' / '+data.length;setZoom(false);}
+  function show(i){idx=(i+data.length)%data.length;big.src=data[idx].src;cap.textContent=data[idx].cap;cnt.textContent=(idx+1)+' / '+data.length;setZoom(false);}
   function open(i){show(i);ov.classList.add('open');ov.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';}
   function close(){ov.classList.remove('open');ov.setAttribute('aria-hidden','true');document.body.style.overflow='';setZoom(false);}
   figs.forEach(function(f,i){
@@ -1042,7 +1042,7 @@ html.bf .bf-cat{display:flex}
 """
 
 # ---------------------------------------------------------------- New Year mode (manual on/off)
-NEW_YEAR = True       # master switch: set to False, then rebuild + push, to END the promo
+NEW_YEAR = False      # master switch: set to False, then rebuild + push, to END the promo
 NY_N = 0              # number of framed images, set in main()
 NY_GROUPS = []        # price tiers [{"new":int,"old":int,"imgs":[{"n":int,"img":str}]}], set in main()
 _NY_DEF = "true" if NEW_YEAR else "false"
@@ -1256,6 +1256,135 @@ html.ny .ny-cat{display:flex}
 .ny-pop-dir:hover{color:#b01c2a}
 """
 
+# ---------------------------------------------------------------- Sale collection (year-round, no holiday look)
+SALE_SRC = r"D:\Eurodecor\New Year Campaign ad"
+SALE_TIERS = [(40, 20), (65, 40), (70, 50), (75, 60), (85, 60)]   # (old, new) = the "(Raw)" folders
+SALE_GROUPS = []      # set in main()
+
+def sale_cat_card():
+    """The sale collection as a normal category card."""
+    if not SALE_GROUPS:
+        return ""
+    lo = min(g["new"] for g in SALE_GROUPS)
+    n = sum(len(g["imgs"]) for g in SALE_GROUPS)
+    return f"""<a class="cat-card" href="sale.html" data-type="wallpaper" data-price="{lo}" data-sale="1" data-new="0">
+      <div class="cat-thumb"><span class="badge">{i18n("ფასდაკლება","Sale",ru="Скидка")}</span>
+        <img loading="lazy" decoding="async" width="520" height="693" src="assets/sale/card.webp" alt="Wallpaper on sale">
+      </div>
+      <div class="cat-body">
+        <span class="cat-type">{i18n("შპალერი","Wallpaper",ru="Обои")}</span>
+        <div class="price-wrap"><span class="new">{i18n(f"{lo} ₾-დან",f"from {lo} ₾","span",ru=f"от {lo} ₾")}</span></div>
+        <span class="cat-size">1.06m × 10m · {i18n(f"{n} ფოტო",f"{n} photos","span",ru=f"{n} фото")}</span>
+      </div>
+    </a>"""
+
+def render_sale():
+    lo = min(g["new"] for g in SALE_GROUPS)
+    hi = max(g["new"] for g in SALE_GROUPS)
+    sections = []
+    for g in SALE_GROUPS:
+        cnt = len(g["imgs"])
+        figs = "\n".join(f"""<figure class="item" data-num="{it['n']:02d}" data-cap="#{it['n']:02d} · {g['new']} ₾" data-img="{it['img']}" tabindex="0" role="button" aria-label="#{it['n']:02d}, {g['new']} ₾">
+      <div class="item-img">
+        <img loading="lazy" src="{it['img']}" alt="Wallpaper {it['n']:02d}, {g['new']} ₾">
+        <span class="zoom">{icon('zoom')}</span>
+      </div>
+      <figcaption>#{it['n']:02d} · {g['new']} ₾</figcaption>
+    </figure>""" for it in g["imgs"])
+        sections.append(f"""<div class="sale-tier">
+    <span class="sale-tier-price"><b>{g['new']} ₾</b> <s>{g['old']} ₾</s></span>
+    <span class="sale-tier-count">{i18n(f"{cnt} ფოტო", f"{cnt} photos", "span", ru=f"{cnt} фото")}</span>
+  </div>
+  <div class="item-grid">
+    {figs}
+  </div>""")
+    grid = "\n".join(sections)
+    body = f"""{header_html()}
+{contact_bar()}
+<main class="container">
+  <section class="cat-head">
+    <nav class="crumb"><a href="index.html">{i18n("მთავარი","Home",ru="Главная")}</a> <span>/</span> {i18n("ფასდაკლება","Sale","span",ru="Скидка")}</nav>
+    <h1 class="cat-title">{i18n("ფასდაკლებული შპალერები","Wallpaper on sale","span",ru="Обои со скидкой")}</h1>
+    {leaf_div(center=True)}
+    <div class="cat-price"><span class="new">{lo}–{hi} ₾</span></div>
+    <p class="cat-size-big">{i18n("ზომა 1.06 × 10 მ","Size 1.06 × 10 m","span",ru="Размер 1.06 × 10 м")}</p>
+    <p class="order-hint">{i18n("ფოტოები დაჯგუფებულია ფასით. დააჭირეთ ფოტოს გასადიდებლად.","Photos are grouped by price. Tap a photo to enlarge it.",ru="Фото сгруппированы по цене. Нажмите на фото, чтобы увеличить.")}</p>
+  </section>
+  {grid}
+  <p class="back"><a href="index.html">← {i18n("ყველა კატეგორია","All categories",ru="Все категории")}</a></p>
+</main>
+{footer_html()}
+<div class="lb" id="lb" aria-hidden="true">
+  <button class="lb-close" id="lb-close" aria-label="Close">{icon('close', 26)}</button>
+  <button class="lb-nav lb-prev" id="lb-prev" aria-label="Previous">{icon('chevL', 30)}</button>
+  <figure class="lb-stage"><img id="lb-img" src="" alt=""></figure>
+  <button class="lb-nav lb-next" id="lb-next" aria-label="Next">{icon('chevR', 30)}</button>
+  <div class="lb-bar"><span id="lb-cap"></span><span id="lb-count"></span></div>
+</div>
+{LANG_JS}
+{LIGHTBOX_JS}
+{FAV_JS.replace("__WA__", BIZ['whatsapp'])}"""
+    desc = f"ფასდაკლებული შპალერები Eurodecor-ში — {lo} ₾-დან. ზომა 1.06 × 10 მ. თბილისი, აკაკი წერეთლის 130."
+    return f"""<!doctype html><html lang="ka" data-lang="ka"><head>
+{head(f"ფასდაკლებული შპალერები {lo} ₾-დან — ევროდეკორი", f"Wallpaper on sale from {lo} ₾ — Eurodecor", desc, BIZ["site_url"] + "/sale.html", og_image=BIZ["site_url"] + "/assets/sale/sale-01.webp")}
+</head><body>
+{body}
+{ANALYTICS}
+</body></html>"""
+
+def redirect_page(to):
+    return f"""<!doctype html><html lang="ka"><head><meta charset="utf-8">
+<title>ევროდეკორი</title>
+<link rel="canonical" href="{BIZ['site_url']}/{to}">
+<script>location.replace('{to}'+location.search+location.hash)</script>
+<meta http-equiv="refresh" content="0;url={to}">
+</head><body><a href="{to}">ევროდეკორი</a></body></html>"""
+
+SALE_CSS = """
+/* ===== sale collection ===== */
+.sale-tier{display:flex;align-items:baseline;gap:14px;margin:38px 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sale-tier-price b{font-family:var(--serif);color:var(--plum);font-size:1.8rem;line-height:1}
+.sale-tier-price s{color:var(--muted);font-size:1.05rem;margin-left:6px}
+.sale-tier-count{margin-left:auto;color:var(--muted);font-size:.9rem}
+/* ===== holiday snow (home page) ===== */
+.snow{position:fixed;inset:0;width:100%;height:100%;z-index:35;pointer-events:none}
+"""
+
+# ---------------------------------------------------------------- holiday snow: home page only, ends by itself
+SNOW_UNTIL = "2027-01-15T00:00:00+04:00"   # last day = 14 January, Tbilisi time. ?snow=1 / ?snow=0 to preview
+
+def snow_html():
+    return """<script>
+(function(){
+  var f=new URLSearchParams(location.search).get('snow'),end=Date.parse('__END__');
+  if(f==='0'||(f!=='1'&&Date.now()>=end))return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var c=document.createElement('canvas'),x=c.getContext('2d');if(!x)return;
+  c.className='snow';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+  var W,H,D,fl=[],last=0,raf=0;
+  function size(){D=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;}
+  function make(top){var r=Math.random();return {x:Math.random()*W,y:top?-20:Math.random()*H,r:4+r*5,v:16+r*22,
+    s:6+Math.random()*12,p:Math.random()*6.3,a:Math.random()*6.3,w:(Math.random()-.5)*.5,o:.55+r*.4};}
+  function arms(r){x.beginPath();for(var i=0;i<6;i++){var a=i*Math.PI/3,k=Math.cos(a),n=Math.sin(a);
+    x.moveTo(0,0);x.lineTo(k*r,n*r);
+    for(var j=-1;j<2;j+=2){var b=a+j*.8;x.moveTo(k*r*.55,n*r*.55);x.lineTo(k*r*.55+Math.cos(b)*r*.35,n*r*.55+Math.sin(b)*r*.35);}}x.stroke();}
+  function draw(t){
+    raf=requestAnimationFrame(draw);
+    var d=Math.min((t-last)/1000,.05);last=t;
+    x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);x.lineCap='round';
+    for(var i=0;i<fl.length;i++){var q=fl[i];q.y+=q.v*d;q.p+=d*.7;q.a+=q.w*d;
+      if(q.y>H+20)q=fl[i]=make(1);
+      x.save();x.translate(q.x+Math.sin(q.p)*q.s,q.y);x.rotate(q.a);x.globalAlpha=q.o;
+      x.strokeStyle='rgba(120,92,160,.55)';x.lineWidth=2.6;arms(q.r);
+      x.strokeStyle='#fff';x.lineWidth=1.3;arms(q.r);x.restore();}
+  }
+  size();for(var i=0,n=W<700?14:34;i<n;i++)fl.push(make(0));
+  addEventListener('resize',size);
+  document.addEventListener('visibilitychange',function(){cancelAnimationFrame(raf);if(!document.hidden){last=performance.now();raf=requestAnimationFrame(draw);}});
+  last=performance.now();raf=requestAnimationFrame(draw);
+})();
+</script>""".replace("__END__", SNOW_UNTIL)
+
 def render_home(cats):
     cards = []
     for c in cats:
@@ -1317,11 +1446,12 @@ def render_home(cats):
   </section>'''
     body = f'''{header_html()}
 {bf_popup()}
-{ny_popup()}
+{ny_popup() if NEW_YEAR else ''}
+{snow_html()}
 {hero}
 {glue_card(cats)}
 {bf_card()}
-{ny_card()}
+{ny_card() if NEW_YEAR else ''}
 {contact_bar()}
 <main class="container">
   <h2 class="section-title" id="categories">{i18n("კატეგორიები","Categories","span",ru="Категории")}</h2>
@@ -1329,7 +1459,8 @@ def render_home(cats):
   {filter_bar}
   <div class="cat-grid" id="catGrid">
     {bf_cat_card()}
-    {ny_cat_card()}
+    {ny_cat_card() if NEW_YEAR else ''}
+    {sale_cat_card()}
     {grid}
   </div>
 </main>
@@ -1341,7 +1472,7 @@ def render_home(cats):
 {FAV_JS.replace("__WA__", BIZ['whatsapp'])}
 {FILTER_JS}
 {BF_JS}
-{NY_JS}'''
+{NY_JS if NEW_YEAR else ''}'''
     title_ka = "ევროდეკორი — შპალერების მაღაზია თბილისში"
     title_en = "Eurodecor — Wallpaper Store in Tbilisi"
     desc = "შპალერი, ვინილის შპალერი, ფლიზელინი, შესაღები შპალერი და შპალერის წებო — საუკეთესო ფასებში, პირდაპირ ქარხნიდან. თბილისი, აკაკი წერეთლის 130."
@@ -1893,6 +2024,7 @@ body:has(.ny-pop.show) .sticky-contact{{display:none !important}}
 '''
     css += BF_CSS
     css += NY_CSS
+    css += SALE_CSS
     css += GLUE_CSS
     with open(os.path.join(OUT, "styles.css"), "w", encoding="utf-8") as f:
         f.write(css)
@@ -1928,7 +2060,7 @@ def main():
     # New Year framed images -> manual-gated gallery (assets/ny)
     global NY_N, NY_GROUPS
     ny_src = r"D:\Eurodecor\New Year Campaign ad\NY Labeled Photos"
-    if os.path.isdir(ny_src):
+    if NEW_YEAR and os.path.isdir(ny_src):
         ny_dir = os.path.join(OUT, "assets", "ny")
         os.makedirs(ny_dir, exist_ok=True)
         ny_files = sorted(_glob.glob(os.path.join(ny_src, "NY_*.jpg")))
@@ -1942,6 +2074,26 @@ def main():
         NY_N = len(ny_files)
         NY_GROUPS = [{"new": k[0], "old": k[1], "imgs": v} for k, v in sorted(groups.items())]
         print(f"  new year: {NY_N} framed images in {len(NY_GROUPS)} price tiers -> assets/ny")
+
+    # Sale collection: the same photos without frames or badges -> assets/sale
+    global SALE_GROUPS
+    sale_n = 0
+    sale_dir = os.path.join(OUT, "assets", "sale")
+    os.makedirs(sale_dir, exist_ok=True)
+    SALE_GROUPS = []
+    for old_p, new_p in SALE_TIERS:   # this order keeps the photo numbers customers already know
+        imgs = []
+        src_dir = os.path.join(SALE_SRC, f"{old_p} -- {new_p} (Raw)")
+        for src in sorted(_glob.glob(os.path.join(_glob.escape(src_dir), "*.jp*g"))):
+            sale_n += 1
+            rel = f"assets/sale/sale-{sale_n:02d}.webp"
+            optimize(src, os.path.join(OUT, rel), maxw=820, quality=74)
+            imgs.append({"n": sale_n, "img": rel})
+        if imgs:
+            SALE_GROUPS.append({"new": new_p, "old": old_p, "imgs": imgs})
+    if SALE_GROUPS:
+        make_thumb(os.path.join(OUT, SALE_GROUPS[0]["imgs"][0]["img"]), os.path.join(OUT, "assets/sale/card.webp"))
+    print(f"  sale: {sale_n} photos in {len(SALE_GROUPS)} price groups -> assets/sale")
 
     cats = read_categories()
     for c in cats:
@@ -1972,6 +2124,13 @@ def main():
         with open(os.path.join(OUT, "new-year.html"), "w", encoding="utf-8") as f:
             f.write(render_ny())
         print("  new-year.html")
+    if SALE_GROUPS:
+        with open(os.path.join(OUT, "sale.html"), "w", encoding="utf-8") as f:
+            f.write(render_sale())
+        print("  sale.html")
+        if not NEW_YEAR:   # old ad links keep working
+            with open(os.path.join(OUT, "new-year.html"), "w", encoding="utf-8") as f:
+                f.write(redirect_page("sale.html"))
 
     write_sitemap(cats)
     print(f"\nBuilt {len(cats)} categories -> {OUT}")
@@ -1983,6 +2142,8 @@ def write_sitemap(cats):
     today = datetime.date.today().isoformat()
     urls = [(base + "/", "1.0")]
     urls += [(f"{base}/category-{c['no']}.html", "0.8") for c in cats]
+    if SALE_GROUPS:
+        urls.append((f"{base}/sale.html", "0.8"))
     entries = "\n".join(
         f'  <url><loc>{u}</loc><lastmod>{today}</lastmod>'
         f'<changefreq>weekly</changefreq><priority>{p}</priority></url>'
