@@ -332,6 +332,8 @@ FONT_URL = ("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;
             "&family=Noto+Serif+Georgian:wght@600;700"
             "&family=Noto+Sans+Georgian:wght@400;600&display=swap")
 
+CSS_VER = "1"         # set in write_css(): changes with the file, so browsers never mix new pages with old styles
+
 def head(title_ka, title_en, desc_ka, canonical, preload_img=None, og_image=None, extra_ld=None):
     preload = f'\n<link rel="preload" as="image" href="{preload_img}" fetchpriority="high">' if preload_img else ""
     og_img = og_image or (BIZ["site_url"] + "/assets/img/logo.webp")
@@ -379,7 +381,7 @@ def head(title_ka, title_en, desc_ka, canonical, preload_img=None, og_image=None
 <link rel="preload" as="style" href="{FONT_URL}">
 <link rel="stylesheet" href="{FONT_URL}" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="{FONT_URL}"></noscript>
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v={CSS_VER}">
 <link rel="icon" href="assets/img/logo.webp">
 {ld_block}
 {BF_GATE}
@@ -1360,7 +1362,7 @@ def snow_html():
   if(f==='0'||(f!=='1'&&Date.now()>=end))return;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   var c=document.createElement('canvas'),x=c.getContext('2d');if(!x)return;
-  c.className='snow';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
+  c.className='snow';c.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:35;pointer-events:none';c.setAttribute('aria-hidden','true');document.body.appendChild(c);
   var W,H,D,fl=[],last=0,raf=0;
   function size(){D=Math.min(devicePixelRatio||1,2);W=c.clientWidth;H=c.clientHeight;c.width=W*D;c.height=H*D;}
   function make(top){var r=Math.random();return {x:Math.random()*W,y:top?-20:Math.random()*H,r:4+r*5,v:16+r*22,
@@ -2028,6 +2030,9 @@ body:has(.ny-pop.show) .sticky-contact{{display:none !important}}
     css += GLUE_CSS
     with open(os.path.join(OUT, "styles.css"), "w", encoding="utf-8") as f:
         f.write(css)
+    global CSS_VER
+    import hashlib
+    CSS_VER = hashlib.md5(css.encode("utf-8")).hexdigest()[:8]
 
 # ---------------------------------------------------------------- main
 def main():
