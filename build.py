@@ -506,7 +506,7 @@ def footer_html():
       <p><a href="{esc(b['facebook'])}" target="_blank" rel="noopener">Facebook →</a></p>
     </div>
   </div>
-  <p class="copyright">© 2026 Eurodecor · {i18n("ყველა უფლება დაცულია","All rights reserved","span",ru="Все права защищены")}</p>
+  <p class="copyright">© 2027 Eurodecor · {i18n("ყველა უფლება დაცულია","All rights reserved","span",ru="Все права защищены")}</p>
 </footer>
 <div class="sticky-contact" aria-label="Quick contact">
   <a href="https://wa.me/{esc(b['whatsapp'])}" class="sc-btn sc-wa" target="_blank" rel="noopener" aria-label="WhatsApp">{icon('chat', 26)}</a>
